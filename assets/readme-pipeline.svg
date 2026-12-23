@@ -1,0 +1,312 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Emu8 architecture — ROM loading, CHIP-8 CPU core and Ebiten rendering loop</title>
+  <desc id="svgDesc">A .ch8 ROM is loaded at address 0x200 into 4 KB memory. Each Ebiten Update tick polls 16 keys, fetches and executes one CHIP-8 opcode, refreshes timers, updates the 64x32 GFX buffer, and draws it scaled 10x onto a 640x320 Ebiten window.</desc>
+  <defs>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#101824"/>
+      <stop offset="100%" stop-color="#0B1019"/>
+    </linearGradient>
+    <radialGradient id="bgGlow" cx="48%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.08"/>
+      <stop offset="60%" stop-color="#0369A1" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#07090E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="packetGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.65"/>
+      <stop offset="40%" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="pixelGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#38BDF8" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <style>
+      .sans { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; }
+      .title { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 20px; font-weight: 700; fill: #F5F7FA; }
+      .sub { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 15px; font-weight: 400; fill: #B8BCC8; }
+      .accent { fill: #7DD3FC; }
+      .accent-dim { fill: #7DD3FC; fill-opacity: 0.9; }
+      .mono { font-family: ui-monospace, 'Cascadia Code', 'DejaVu Sans Mono', 'Courier New', monospace; }
+      .hdr { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 1.6px; fill: #9CA3AF; }
+      .legend { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 15px; fill: #F5F7FA; }
+    </style>
+    <path id="p-rom-cpu" d="M 280 146 L 336 146"/>
+    <path id="p-key-cpu" d="M 280 352 L 310 352 L 310 192 L 336 192"/>
+    <path id="p-fetch-exec" d="M 472 232 L 472 252"/>
+    <path id="p-exec-gfx" d="M 604 346 L 634 346 L 634 150 L 660 150"/>
+    <path id="p-gfx-draw" d="M 784 240 L 784 264"/>
+    <path id="p-draw-win" d="M 904 352 L 934 352 L 934 150 L 960 150"/>
+    <path id="p-win-upd" d="M 1070 240 L 1070 264"/>
+  </defs>
+
+  <rect width="1200" height="500" fill="#07090E"/>
+  <rect width="1200" height="500" fill="url(#pixelGrid)"/>
+  <rect width="1200" height="500" fill="url(#bgGlow)"/>
+
+  <line x1="18" y1="44" x2="1182" y2="44" stroke="#38BDF8" stroke-opacity="0.2" stroke-width="1"/>
+  <rect x="24" y="22" width="8" height="8" fill="#38BDF8" transform="rotate(45 28 26)"/>
+  <text x="39" y="31" class="hdr">01 · ROM &amp; INPUT</text>
+  <rect x="340" y="22" width="8" height="8" fill="#38BDF8" transform="rotate(45 344 26)"/>
+  <text x="355" y="31" class="hdr">02 · CHIP-8 CORE (emul8)</text>
+  <rect x="664" y="22" width="8" height="8" fill="#38BDF8" transform="rotate(45 668 26)"/>
+  <text x="679" y="31" class="hdr">03 · FRAMEBUFFER</text>
+  <rect x="964" y="22" width="8" height="8" fill="#38BDF8" transform="rotate(45 968 26)"/>
+  <text x="979" y="31" class="hdr">04 · EBITEN LOOP</text>
+
+  <!-- Corridor packet layer (drawn before opaque cards) -->
+  <g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="2.0s" begin="-0.00s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-rom-cpu"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="2.0s" begin="-1.00s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-rom-cpu"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="3.2s" begin="-0.00s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-key-cpu"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="3.2s" begin="-1.60s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-key-cpu"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="1.6s" begin="-0.00s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-fetch-exec"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="1.6s" begin="-0.80s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-fetch-exec"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="3.4s" begin="-0.00s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-exec-gfx"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="3.4s" begin="-1.70s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-exec-gfx"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="1.8s" begin="-0.00s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-gfx-draw"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="1.8s" begin="-0.90s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-gfx-draw"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="3.4s" begin="-0.00s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-draw-win"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="3.4s" begin="-1.70s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-draw-win"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="1.8s" begin="-0.00s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-win-upd"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="12" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#38BDF8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="1.8s" begin="-0.90s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#p-win-upd"/>
+      </animateMotion>
+    </g>
+  </g>
+
+  <!-- Opaque cards -->
+  <g id="rom">
+    <rect x="24" y="64" width="256" height="176" rx="14" fill="url(#cardGrad)" stroke="#38BDF8" stroke-opacity="0.34" stroke-width="1.4"/>
+    <rect x="24" y="64" width="256" height="176" rx="14" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-opacity="0.2">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="0.0s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="25" y="78" width="3" height="148" rx="1.5" fill="#38BDF8" fill-opacity="0.85"/>
+  </g>
+  <g id="keys">
+    <rect x="24" y="268" width="256" height="168" rx="14" fill="url(#cardGrad)" stroke="#38BDF8" stroke-opacity="0.34" stroke-width="1.4"/>
+    <rect x="24" y="268" width="256" height="168" rx="14" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-opacity="0.2">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="0.5s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="25" y="282" width="3" height="140" rx="1.5" fill="#38BDF8" fill-opacity="0.85"/>
+  </g>
+  <g id="fetch">
+    <rect x="340" y="64" width="264" height="168" rx="14" fill="url(#cardGrad)" stroke="#38BDF8" stroke-opacity="0.34" stroke-width="1.4"/>
+    <rect x="340" y="64" width="264" height="168" rx="14" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-opacity="0.2">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="1.0s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="341" y="78" width="3" height="140" rx="1.5" fill="#38BDF8" fill-opacity="0.85"/>
+  </g>
+  <g id="exec">
+    <rect x="340" y="256" width="264" height="180" rx="14" fill="url(#cardGrad)" stroke="#38BDF8" stroke-opacity="0.34" stroke-width="1.4"/>
+    <rect x="340" y="256" width="264" height="180" rx="14" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-opacity="0.2">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="1.5s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="341" y="270" width="3" height="152" rx="1.5" fill="#38BDF8" fill-opacity="0.85"/>
+  </g>
+  <g id="gfx">
+    <rect x="664" y="64" width="240" height="176" rx="14" fill="url(#cardGrad)" stroke="#38BDF8" stroke-opacity="0.34" stroke-width="1.4"/>
+    <rect x="664" y="64" width="240" height="176" rx="14" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-opacity="0.2">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="2.0s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="665" y="78" width="3" height="148" rx="1.5" fill="#38BDF8" fill-opacity="0.85"/>
+  </g>
+  <g id="draw">
+    <rect x="664" y="268" width="240" height="168" rx="14" fill="url(#cardGrad)" stroke="#38BDF8" stroke-opacity="0.34" stroke-width="1.4"/>
+    <rect x="664" y="268" width="240" height="168" rx="14" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-opacity="0.2">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="2.5s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="665" y="282" width="3" height="140" rx="1.5" fill="#38BDF8" fill-opacity="0.85"/>
+  </g>
+  <g id="win">
+    <rect x="964" y="64" width="212" height="176" rx="14" fill="url(#cardGrad)" stroke="#38BDF8" stroke-opacity="0.34" stroke-width="1.4"/>
+    <rect x="964" y="64" width="212" height="176" rx="14" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-opacity="0.2">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="3.0s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="965" y="78" width="3" height="148" rx="1.5" fill="#38BDF8" fill-opacity="0.85"/>
+  </g>
+  <g id="upd">
+    <rect x="964" y="268" width="212" height="168" rx="14" fill="url(#cardGrad)" stroke="#38BDF8" stroke-opacity="0.34" stroke-width="1.4"/>
+    <rect x="964" y="268" width="212" height="168" rx="14" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-opacity="0.2">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="3.5s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="965" y="282" width="3" height="140" rx="1.5" fill="#38BDF8" fill-opacity="0.85"/>
+  </g>
+
+  <!-- Corridor connectors and arrowheads -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 280 146 L 336 146" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="2"/>
+    <path d="M 280 352 L 310 352 L 310 192 L 336 192" stroke="#7DD3FC" stroke-opacity="0.75" stroke-width="2" stroke-dasharray="5 4"/>
+    <path d="M 472 232 L 472 252" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="2"/>
+    <path d="M 604 346 L 634 346 L 634 150 L 660 150" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="2"/>
+    <path d="M 784 240 L 784 264" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="2"/>
+    <path d="M 904 352 L 934 352 L 934 150 L 960 150" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="2"/>
+    <path d="M 1070 240 L 1070 264" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="2"/>
+  </g>
+  <g>
+    <polygon points="336,141 342,146 336,151" fill="#38BDF8"/>
+    <polygon points="336,187 342,192 336,197" fill="#7DD3FC"/>
+    <polygon points="467,252 477,252 472,258" fill="#38BDF8"/>
+    <polygon points="660,145 666,150 660,155" fill="#38BDF8"/>
+    <polygon points="779,264 789,264 784,270" fill="#38BDF8"/>
+    <polygon points="960,145 966,150 960,155" fill="#38BDF8"/>
+    <polygon points="1065,264 1075,264 1070,270" fill="#38BDF8"/>
+  </g>
+
+  <g class="sans">
+    <text x="38" y="98" class="title">Load .ch8 ROM</text>
+    <text x="38" y="126" class="mono accent" font-size="15">LoadGUI(os.Args[1])</text>
+    <text x="38" y="154" class="sub">ROM bytes written into</text>
+    <text x="38" y="176" class="sub">Memory[512 + i] (0x200)</text>
+    <text x="38" y="212" class="sub accent-dim">PC initialized at 0x200</text>
+
+    <text x="38" y="302" class="title">16-key keypad</text>
+    <text x="38" y="330" class="mono accent" font-size="15">input() → Key[16]</text>
+    <text x="38" y="358" class="sub">Host keys: 1 2 3 4 /</text>
+    <text x="38" y="380" class="sub">Q W E R / A S D F / Z X C V</text>
+    <text x="38" y="410" class="sub accent-dim">EX9E / EXA1 / FX0A</text>
+
+    <text x="354" y="98" class="title">Fetch &amp; Decode</text>
+    <text x="354" y="126" class="mono accent" font-size="15">opCoding() @ PC</text>
+    <text x="354" y="154" class="sub">2 bytes → 16-bit Opcode</text>
+    <text x="354" y="176" class="sub">Memory[PC] &lt;&lt; 8 | [PC+1]</text>
+    <text x="354" y="210" class="sub accent-dim">Switch on Opcode &amp; 0xF000</text>
+
+    <text x="354" y="290" class="title">Execute &amp; Timers</text>
+    <text x="354" y="318" class="mono accent" font-size="15">emulateOpcode()</text>
+    <text x="354" y="346" class="sub">Jumps, stack, ALU, BCD</text>
+    <text x="354" y="368" class="sub">Delay &amp; Sound −1 / tick</text>
+    <text x="354" y="406" class="sub accent-dim">Unknown opcode → panic</text>
+
+    <text x="678" y="98" class="title">GFX Buffer</text>
+    <text x="678" y="126" class="mono accent" font-size="15">GFX [64*32]uint8</text>
+    <text x="678" y="154" class="sub">2 048 pixels (0 or 1)</text>
+    <text x="678" y="176" class="sub">DXYN XOR sprite draw</text>
+    <text x="678" y="212" class="sub accent-dim">VF = 1 on pixel collision</text>
+
+    <text x="678" y="302" class="title">Draw() Mapping</text>
+    <text x="678" y="330" class="sub">1 CHIP-8 pixel → 10×10</text>
+    <text x="678" y="352" class="sub">White on black · 640×320</text>
+    <text x="678" y="396" class="mono accent" font-size="15">Layout() → 640, 320</text>
+
+    <text x="978" y="98" class="title">Window</text>
+    <text x="978" y="126" class="mono accent" font-size="15">RunGame(&amp;chip)</text>
+    <text x="978" y="154" class="sub">SetWindowSize(640,</text>
+    <text x="978" y="176" class="sub">32*10) · title = path</text>
+    <text x="978" y="212" class="sub accent-dim">Ebiten v2.6.0</text>
+
+    <text x="978" y="302" class="title">Update()</text>
+    <text x="978" y="330" class="sub">input() → Emulation()</text>
+    <text x="978" y="352" class="sub">1 opcode per tick</text>
+    <text x="978" y="396" class="mono accent" font-size="15">60 ticks / s (TPS)</text>
+  </g>
+  <path d="M 1020 436 L 1020 458 L 520 458 L 520 436" fill="none" stroke="#7DD3FC" stroke-width="1.6" stroke-opacity="0.55" stroke-dasharray="6 5">
+    <animate attributeName="stroke-dashoffset" from="22" to="0" dur="2.2s" repeatCount="indefinite"/>
+  </path>
+  <polygon points="515,444 525,444 520,436" fill="#7DD3FC"/>
+  <rect x="590" y="446" width="360" height="24" rx="12" fill="#07090E"/>
+  <text x="770" y="464" text-anchor="middle" class="mono" font-size="14" fill="#7DD3FC">next tick: loop back to fetch (PC)</text>
+
+  <!-- Legend -->
+  <circle cx="34" cy="486" r="10" fill="url(#packetGlow)"/>
+  <circle cx="34" cy="486" r="4" fill="#38BDF8"/>
+  <text x="50" y="491" class="legend">execution flow</text>
+
+  <line x1="190" y1="486" x2="218" y2="486" stroke="#7DD3FC" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="228" y="491" class="legend">key state / PC loop</text>
+
+  <text x="1176" y="491" text-anchor="end" class="mono" font-size="14" fill="#9CA3AF">main.go · emul8/emul8.go · Ebiten v2</text>
+</svg>

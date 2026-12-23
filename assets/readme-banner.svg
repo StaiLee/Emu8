@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="1200" height="330" role="img" aria-label="Emu8 — CHIP-8 emulator written in Go with Ebiten v2">
+  <title>Emu8 — CHIP-8 emulator in Go</title>
+  <defs>
+    <radialGradient id="bgGlow" cx="16%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#0B2236"/>
+      <stop offset="45%" stop-color="#091320"/>
+      <stop offset="100%" stop-color="#07090E"/>
+    </radialGradient>
+    <radialGradient id="emblemHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.42"/>
+      <stop offset="45%" stop-color="#0369A1" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gridFadeGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000"/>
+      <stop offset="30%" stop-color="#444"/>
+      <stop offset="100%" stop-color="#fff"/>
+    </radialGradient>
+    <mask id="gridFade">
+      <rect x="0" y="0" width="1200" height="330" fill="url(#gridFadeGrad)"/>
+    </mask>
+    <pattern id="pixelGrid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M 26 0 L 0 0 0 26" fill="none" stroke="#38BDF8" stroke-opacity="0.10" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F5F7FA"/>
+      <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+    <linearGradient id="chipStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+    <linearGradient id="titleBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="70%" stop-color="#0369A1" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#0369A1" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="scanLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="scanBeam" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="screenClip">
+      <rect x="128" y="103" width="124" height="124" rx="10"/>
+    </clipPath>
+    <path id="orbitPath" d="M 190 29 A 136 136 0 1 1 189.9 29" fill="none"/>
+    <style>
+      .sans { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; }
+      .mono { font-family: ui-monospace, 'Cascadia Code', 'DejaVu Sans Mono', 'Courier New', monospace; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="330" fill="url(#bgGlow)"/>
+  <rect x="0" y="0" width="1200" height="330" fill="url(#pixelGrid)" mask="url(#gridFade)"/>
+  <rect x="890" y="52" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="903" y="117" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="916" y="65" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="942" y="78" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="968" y="91" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="994" y="104" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="1007" y="52" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="1020" y="117" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="1033" y="65" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="1059" y="78" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="1085" y="91" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="1111" y="104" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="1124" y="52" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="1137" y="117" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="1150" y="65" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+  <rect x="1176" y="78" width="8" height="8" rx="1.5" fill="#38BDF8" opacity="0.06"/>
+
+  <!-- Ghost microchip traces on far right -->
+  <g fill="none" stroke="#38BDF8" stroke-opacity="0.08" stroke-width="1.4">
+    <path d="M 880 250 L 960 250 L 990 220 L 1150 220"/>
+    <path d="M 960 64 L 1030 64 L 1060 94 L 1150 94"/>
+    <circle cx="1150" cy="220" r="4"/>
+    <circle cx="1150" cy="94" r="4"/>
+  </g>
+
+  <!-- Frame & corner brackets -->
+  <rect x="1.5" y="1.5" width="1197" height="327" rx="14" fill="none" stroke="#132B40" stroke-width="1.5"/>
+  <rect x="7" y="7" width="1186" height="316" rx="10" fill="none" stroke="#0D1C2B" stroke-width="1"/>
+  <path d="M 1.5 48 L 1.5 15 Q 1.5 1.5 15 1.5 L 48 1.5" fill="none" stroke="#38BDF8" stroke-width="2.5"/>
+  <path d="M 1152 1.5 L 1185 1.5 Q 1198.5 1.5 1198.5 15 L 1198.5 48" fill="none" stroke="#38BDF8" stroke-width="2.5"/>
+  <path d="M 1.5 282 L 1.5 315 Q 1.5 328.5 15 328.5 L 48 328.5" fill="none" stroke="#0369A1" stroke-width="2"/>
+  <path d="M 1152 328.5 L 1185 328.5 Q 1198.5 328.5 1198.5 315 L 1198.5 282" fill="none" stroke="#0369A1" stroke-width="2"/>
+  <rect x="370" y="8" width="470" height="2" fill="url(#scanLine)" opacity="0.55"/>
+
+  <!-- Left emblem: microchip + CHIP-8 sprite -->
+  <g>
+    <circle cx="190" cy="165" r="162" fill="url(#emblemHalo)">
+      <animate attributeName="opacity" values="0.45;0.95;0.45" dur="4.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="190" cy="165" r="102" fill="none" stroke="#38BDF8" stroke-width="1.4" opacity="0">
+      <animate attributeName="r" values="102;160" dur="4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.45;0" dur="4s" repeatCount="indefinite"/>
+    </circle>
+
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0 190 165" to="360 190 165" dur="48s" repeatCount="indefinite"/>
+      <circle cx="190" cy="165" r="148" fill="none" stroke="#0369A1" stroke-width="1.3" stroke-dasharray="4 10" opacity="0.75"/>
+    <circle cx="190.0" cy="29.0" r="3.2" fill="#38BDF8" opacity="0.85"/>
+    <circle cx="258.0" cy="47.2" r="3.2" fill="#38BDF8" opacity="0.85"/>
+    <circle cx="307.8" cy="97.0" r="3.2" fill="#38BDF8" opacity="0.85"/>
+    <circle cx="326.0" cy="165.0" r="3.2" fill="#38BDF8" opacity="0.85"/>
+    <circle cx="307.8" cy="233.0" r="3.2" fill="#38BDF8" opacity="0.85"/>
+    <circle cx="258.0" cy="282.8" r="3.2" fill="#38BDF8" opacity="0.85"/>
+    <circle cx="190.0" cy="301.0" r="3.2" fill="#38BDF8" opacity="0.85"/>
+    <circle cx="122.0" cy="282.8" r="3.2" fill="#38BDF8" opacity="0.85"/>
+    <circle cx="72.2" cy="233.0" r="3.2" fill="#38BDF8" opacity="0.85"/>
+    <circle cx="54.0" cy="165.0" r="3.2" fill="#38BDF8" opacity="0.85"/>
+    <circle cx="72.2" cy="97.0" r="3.2" fill="#38BDF8" opacity="0.85"/>
+    <circle cx="122.0" cy="47.2" r="3.2" fill="#38BDF8" opacity="0.85"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="360 190 165" to="0 190 165" dur="32s" repeatCount="indefinite"/>
+      <circle cx="190" cy="165" r="122" fill="none" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="2 14" opacity="0.45"/>
+    </g>
+
+    <!-- Orbiting light satellites (never near text) -->
+    <circle r="4" fill="#7DD3FC" filter="url(#softGlow)">
+      <animateMotion dur="11s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#orbitPath"/>
+      </animateMotion>
+    </circle>
+    <circle r="3" fill="#FF2E88" filter="url(#softGlow)" opacity="0.85">
+      <animateMotion dur="17s" begin="-8s" repeatCount="indefinite" rotate="auto">
+        <mpath href="#orbitPath"/>
+      </animateMotion>
+    </circle>
+
+    <!-- Chip pins and package -->
+    <line x1="142" y1="89" x2="142" y2="75" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="142" y1="241" x2="142" y2="255" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="142" y1="89" x2="142" y2="76" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="142" y1="241" x2="142" y2="254" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="114" y1="117" x2="100" y2="117" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="266" y1="117" x2="280" y2="117" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="114" y1="117" x2="101" y2="117" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="266" y1="117" x2="279" y2="117" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="166" y1="89" x2="166" y2="75" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="166" y1="241" x2="166" y2="255" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="166" y1="89" x2="166" y2="76" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="166" y1="241" x2="166" y2="254" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="114" y1="141" x2="100" y2="141" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="266" y1="141" x2="280" y2="141" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="114" y1="141" x2="101" y2="141" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="266" y1="141" x2="279" y2="141" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="190" y1="89" x2="190" y2="75" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="190" y1="241" x2="190" y2="255" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="190" y1="89" x2="190" y2="76" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="190" y1="241" x2="190" y2="254" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="114" y1="165" x2="100" y2="165" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="266" y1="165" x2="280" y2="165" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="114" y1="165" x2="101" y2="165" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="266" y1="165" x2="279" y2="165" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="214" y1="89" x2="214" y2="75" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="214" y1="241" x2="214" y2="255" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="214" y1="89" x2="214" y2="76" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="214" y1="241" x2="214" y2="254" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="114" y1="189" x2="100" y2="189" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="266" y1="189" x2="280" y2="189" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="114" y1="189" x2="101" y2="189" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="266" y1="189" x2="279" y2="189" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="238" y1="89" x2="238" y2="75" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="238" y1="241" x2="238" y2="255" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="238" y1="89" x2="238" y2="76" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="238" y1="241" x2="238" y2="254" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="114" y1="213" x2="100" y2="213" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="266" y1="213" x2="280" y2="213" stroke="#0369A1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="114" y1="213" x2="101" y2="213" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <line x1="266" y1="213" x2="279" y2="213" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    <rect x="114" y="89" width="152" height="152" rx="22" fill="#0A101B" stroke="url(#chipStroke)" stroke-width="3"/>
+    <rect x="122" y="97" width="136" height="136" rx="15" fill="none" stroke="#0369A1" stroke-opacity="0.45" stroke-width="1"/>
+
+    <!-- Screen inset -->
+    <rect x="128" y="103" width="124" height="124" rx="10" fill="#070D16" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="1.2"/>
+    <g clip-path="url(#screenClip)">
+      <g opacity="0.22" stroke="#38BDF8" stroke-width="0.6">
+        <path d="M 143 103 V 227 M 169 103 V 227 M 195 103 V 227 M 221 103 V 227 M 128 130 H 252 M 128 156 H 252 M 128 182 H 252 M 128 208 H 252"/>
+      </g>
+      <rect x="169.5" y="118.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="208.5" y="118.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="182.5" y="131.5" width="10.5" height="10.5" rx="2" fill="#7DD3FC"/>
+      <rect x="195.5" y="131.5" width="10.5" height="10.5" rx="2" fill="#7DD3FC"/>
+      <rect x="169.5" y="144.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="182.5" y="144.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="195.5" y="144.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="208.5" y="144.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="156.5" y="157.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="169.5" y="157.5" width="10.5" height="10.5" rx="2" fill="#7DD3FC"/>
+      <rect x="208.5" y="157.5" width="10.5" height="10.5" rx="2" fill="#7DD3FC"/>
+      <rect x="221.5" y="157.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="143.5" y="170.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="156.5" y="170.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="169.5" y="170.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="182.5" y="170.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="195.5" y="170.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="208.5" y="170.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="221.5" y="170.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="234.5" y="170.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="143.5" y="183.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="169.5" y="183.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="182.5" y="183.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="195.5" y="183.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="208.5" y="183.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="234.5" y="183.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="143.5" y="196.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="234.5" y="196.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="156.5" y="209.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="221.5" y="209.5" width="10.5" height="10.5" rx="2" fill="#38BDF8"/>
+      <rect x="128" y="100" width="124" height="22" fill="url(#scanBeam)">
+        <animate attributeName="y" values="96;232" dur="3.2s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+  </g>
+
+  <!-- Vertical separator -->
+  <line x1="352" y1="56" x2="352" y2="286" stroke="#132B40" stroke-width="1"/>
+  <polygon points="352,50 356,56 352,62 348,56" fill="#38BDF8"/>
+  <polygon points="352,280 356,286 352,292 348,286" fill="#38BDF8"/>
+
+  <!-- Typography block -->
+  <g class="sans">
+    <polygon points="376,51 381,56 376,61 371,56" fill="#38BDF8"/>
+    <text x="391" y="61" class="mono" font-size="14" letter-spacing="2" fill="#7DD3FC">CHIP-8 INTERPRETER · GO + EBITEN</text>
+    <circle cx="762" cy="56" r="3.5" fill="#38BDF8">
+      <animate attributeName="opacity" values="1;0.2;1" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="776" y="61" class="mono" font-size="14" letter-spacing="1.8" fill="#9CA3AF">RAM 0x200 → 0xFFF</text>
+
+    <text x="368" y="152" font-size="84" font-weight="800" letter-spacing="12" fill="url(#titleGrad)">EMU8</text>
+    <rect x="372" y="165" width="540" height="2" fill="url(#titleBar)"/>
+    <rect x="372" y="164" width="90" height="4" rx="2" fill="#38BDF8" filter="url(#softGlow)">
+      <animate attributeName="x" values="372;822;372" dur="7s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.6 1;0.4 0 0.6 1"/>
+    </rect>
+
+    <text x="372" y="204" font-size="23" font-style="italic" fill="#7DD3FC">Classic CHIP-8 ROMs, reborn pixel by pixel.</text>
+    <text x="372" y="236" class="mono" font-size="16" letter-spacing="0.3" fill="#9CA3AF">GO 1.19 <tspan fill="#38BDF8">·</tspan> EBITEN V2 <tspan fill="#38BDF8">·</tspan> 4 KB RAM <tspan fill="#38BDF8">·</tspan> 64×32 DISPLAY</text>
+  </g>
+
+  <!-- Uniform tags row (same height, 16px gaps) -->
+  <g class="mono" font-size="15" font-weight="700">
+    <rect x="372" y="258" width="126" height="36" rx="8" fill="#0B1320" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.3"/>
+    <text x="435.0" y="282" text-anchor="middle" fill="#F5F7FA">GO 1.19</text>
+    <rect x="514" y="258" width="148" height="36" rx="8" fill="#0B1320" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.3"/>
+    <text x="588.0" y="282" text-anchor="middle" fill="#F5F7FA">EBITEN V2</text>
+    <rect x="678" y="258" width="148" height="36" rx="8" fill="#0B1320" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.3"/>
+    <text x="752.0" y="282" text-anchor="middle" fill="#F5F7FA">.CH8 ROMS</text>
+    <rect x="842" y="258" width="162" height="36" rx="8" fill="#0B1320" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.3"/>
+    <text x="923.0" y="282" text-anchor="middle" fill="#F5F7FA">MIT LICENSE</text>
+  </g>
+
+  <!-- Bottom clean light rail -->
+  <g>
+    <line x1="372" y1="312" x2="1130" y2="312" stroke="#132B40" stroke-width="1.5"/>
+    <line x1="372" y1="312" x2="512" y2="312" stroke="url(#scanLine)" stroke-width="2.5">
+      <animate attributeName="x1" values="372;990;372" dur="6s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="512;1130;512" dur="6s" repeatCount="indefinite"/>
+    </line>
+  </g>
+</svg>
